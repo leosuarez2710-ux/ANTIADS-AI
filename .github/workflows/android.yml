@@ -15,14 +15,20 @@ jobs:
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
-      - name: Comprobar archivos Kotlin
+      - name: Comprobar archivos Kotlin y Manifest
         shell: bash
         run: |
           echo "COMMIT DESCARGADO:"
           git rev-parse HEAD
 
           echo "LISTA DE ARCHIVOS:"
-          find app/src/main/java -type f -print
+          find app/src/main -type f -print
+
+          echo "CONTENIDO DEL MANIFEST:"
+          cat -n app/src/main/AndroidManifest.xml
+
+          echo "VALIDAR XML:"
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('app/src/main/AndroidManifest.xml'); print('MANIFEST XML CORRECTO')"
 
           echo "BUSCANDO DnsProcessor:"
           find app/src/main/java -type f -iname '*dnsprocessor*' -print0 |
@@ -54,7 +60,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Compilar APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
