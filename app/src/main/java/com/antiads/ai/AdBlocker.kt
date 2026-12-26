@@ -76,8 +76,13 @@ object AdBlocker {
         "trafficjunky.net",
         "juicyads.com",
         "exoclick.com",
-        "propellerads.com",
-        "adsterra.com"
+        "adsterra.com",
+
+        // NUEVOS DOMINIOS IDENTIFICADOS
+        "1osb.com",
+        "eng45.com",
+        "veuveatar.cyou",
+        "herbertacheer.qpon"
     )
 
     fun shouldBlock(domain: String): Boolean {
