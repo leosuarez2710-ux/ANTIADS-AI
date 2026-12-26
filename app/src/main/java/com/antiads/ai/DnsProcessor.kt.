@@ -12,7 +12,6 @@ object DnsProcessor {
         query: ByteArray,
         vpnService: VpnService
     ): ByteArray? {
-
         val parsed = DnsPacket.readQuery(query) ?: return null
 
         if (AdBlocker.shouldBlock(parsed.domain)) {
@@ -28,27 +27,22 @@ object DnsProcessor {
     ): ByteArray? {
         return try {
             DatagramSocket().use { socket ->
-
-                if (!vpnService.protect(socket)) {
-                    return null
-                }
+                if (!vpnService.protect(socket)) return null
 
                 socket.soTimeout = 3000
 
                 val server = InetAddress.getByName("1.1.1.1")
-
-                socket.send(
-                    DatagramPacket(
-                        query,
-                        query.size,
-                        server,
-                        53
-                    )
+                val request = DatagramPacket(
+                    query,
+                    query.size,
+                    server,
+                    53
                 )
+
+                socket.send(request)
 
                 val buffer = ByteArray(4096)
                 val response = DatagramPacket(buffer, buffer.size)
-
                 socket.receive(response)
 
                 buffer.copyOf(response.length)
