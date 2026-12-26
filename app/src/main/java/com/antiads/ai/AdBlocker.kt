@@ -6,26 +6,28 @@ import java.util.Locale
 object AdBlocker {
 
     private val blockedDomains = setOf(
-        // Google Ads
+
+        // GOOGLE ADS
         "doubleclick.net",
         "googlesyndication.com",
         "googleadservices.com",
         "adservice.google.com",
-        "google-analytics.com",
-        "googletagservices.com",
-        "googletagmanager.com",
-        "pagead2.googlesyndication.com",
 
-        // Redes publicitarias
-        "adnxs.com",
+        // PUBLICIDAD DE VIDEO
+        "aniview.com",
+        "imasdk.googleapis.com",
+        "spotx.tv",
+        "freewheel.tv",
+        "springserve.com",
         "advertising.com",
+
+        // REDES PUBLICITARIAS
+        "adnxs.com",
         "adsrvr.org",
         "adform.net",
         "adcolony.com",
         "applovin.com",
         "vungle.com",
-        "unityads.unity3d.com",
-        "unity.com",
         "smartadserver.com",
         "casalemedia.com",
         "criteo.com",
@@ -36,29 +38,47 @@ object AdBlocker {
         "33across.com",
         "media.net",
         "zedo.com",
+        "mgid.com",
+        "inmobi.com",
+        "indexexchange.com",
+        "sharethrough.com",
+        "yieldmo.com",
 
-        // Publicidad y seguimiento
+        // PUBLICIDAD Y RASTREADORES
         "taboola.com",
         "outbrain.com",
         "scorecardresearch.com",
         "moatads.com",
         "popads.net",
         "propellerads.com",
-        "lijit.com",
         "quantserve.com",
         "demdex.net",
         "exelator.com",
         "bluekai.com",
         "rlcdn.com",
-        "agkn.com",
         "eyeota.net",
         "serving-sys.com",
         "adroll.com",
-        "sharethrough.com",
-        "indexexchange.com",
-        "yieldmo.com",
-        "inmobi.com"
-    ).map { it.lowercase(Locale.ROOT) }.toSet()
+
+        // PUBLICIDAD DE APUESTAS
+        "ads.1xbet.com",
+        "ads.1xbet.net",
+        "tracking.1xbet.com",
+        "banners.1xbet.com",
+        "advert.1xbet.com",
+
+        // OTRAS REDES
+        "popcash.net",
+        "popunder.net",
+        "onclickads.net",
+        "adcash.com",
+        "hilltopads.net",
+        "trafficjunky.net",
+        "juicyads.com",
+        "exoclick.com",
+        "propellerads.com",
+        "adsterra.com"
+    )
 
     fun shouldBlock(domain: String): Boolean {
 
@@ -70,7 +90,8 @@ object AdBlocker {
         if (host.isEmpty()) return false
 
         return blockedDomains.any { blocked ->
-            host == blocked || host.endsWith(".$blocked")
+            host == blocked ||
+            host.endsWith(".$blocked")
         }
     }
 }
