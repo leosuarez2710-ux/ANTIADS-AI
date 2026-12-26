@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,6 +24,7 @@ private val Green = Color(0xFF20D995)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             AntiAdsScreen()
         }
@@ -49,14 +49,14 @@ fun AntiAdsScreen() {
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                "ANTIADS AI",
+                text = "ANTIADS AI",
                 color = Color.White,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Black
             )
 
             Text(
-                "PROTECCIÓN INTELIGENTE",
+                text = "PROTECCIÓN INTELIGENTE",
                 color = Blue,
                 fontSize = 12.sp,
                 letterSpacing = 3.sp
@@ -67,18 +67,23 @@ fun AntiAdsScreen() {
             Box(
                 modifier = Modifier
                     .size(175.dp)
-                    .background(Panel, CircleShape),
+                    .background(
+                        color = Panel,
+                        shape = RoundedCornerShape(100.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "🛡️",
+                    text = "🛡️",
                     fontSize = 85.sp
                 )
             }
 
             Text(
-                if (protection) "PROTECCIÓN ACTIVADA"
-                else "PROTECCIÓN DESACTIVADA",
+                text = if (protection)
+                    "PROTECCIÓN ACTIVADA"
+                else
+                    "PROTECCIÓN DESACTIVADA",
                 color = if (protection) Green else Color.LightGray,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
@@ -90,12 +95,18 @@ fun AntiAdsScreen() {
                     .fillMaxWidth()
                     .height(58.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (protection) Color(0xFF26364B) else Blue
+                    containerColor = if (protection)
+                        Color(0xFF26364B)
+                    else
+                        Blue
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    if (protection) "DESACTIVAR" else "ACTIVAR PROTECCIÓN",
+                    text = if (protection)
+                        "DESACTIVAR"
+                    else
+                        "ACTIVAR PROTECCIÓN",
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
@@ -113,18 +124,20 @@ fun AntiAdsScreen() {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "ESTADÍSTICAS",
+                        text = "ESTADÍSTICAS",
                         color = Blue,
                         fontWeight = FontWeight.Bold
                     )
+
                     Text(
-                        "0",
+                        text = "0",
                         color = Color.White,
                         fontSize = 38.sp,
                         fontWeight = FontWeight.Bold
                     )
+
                     Text(
-                        "Anuncios bloqueados",
+                        text = "Anuncios bloqueados",
                         color = Color.LightGray
                     )
                 }
@@ -133,7 +146,7 @@ fun AntiAdsScreen() {
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                "ANTIADS AI • VERSIÓN 1.0",
+                text = "ANTIADS AI • VERSIÓN 1.0",
                 color = Color.Gray,
                 fontSize = 11.sp
             )
