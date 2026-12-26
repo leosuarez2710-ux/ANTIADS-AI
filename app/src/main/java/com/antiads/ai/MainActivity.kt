@@ -49,11 +49,16 @@ fun AntiAdsScreen() {
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "ANTIADS AI",
+                text = "ANTI ADS AI",
                 color = Color.White,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Black
             )
+            Text(
+    text = "Creado por Leonardo Suárez",
+    color = Color.LightGray,
+    fontSize = 10.sp
+)
 
             Text(
                 text = "PROTECCIÓN INTELIGENTE",
