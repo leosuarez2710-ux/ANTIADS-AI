@@ -1,4 +1,3 @@
-
 package com.antiads.ai
 
 import java.util.Locale
@@ -82,7 +81,8 @@ object AdBlocker {
         "1osb.com",
         "eng45.com",
         "veuveatar.cyou",
-        "herbertacheer.qpon"
+        "herbertacheer.qpon",
+        "powdrycycas.qpon"
     )
 
     fun shouldBlock(domain: String): Boolean {
