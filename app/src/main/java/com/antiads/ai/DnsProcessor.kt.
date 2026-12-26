@@ -1,0 +1,49 @@
+
+package com.antiads.ai
+
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.SocketTimeoutException
+
+object DnsProcessor {
+
+    fun process(query: ByteArray): ByteArray? {
+        val parsed = DnsPacket.readQuery(query) ?: return null
+
+        if (AdBlocker.shouldBlock(parsed.domain)) {
+            return DnsPacket.blockedResponse(parsed)
+        }
+
+        return forwardQuery(query)
+    }
+
+    private fun forwardQuery(query: ByteArray): ByteArray? {
+        return try {
+            DatagramSocket().use { socket ->
+                socket.soTimeout = 3000
+
+                val server = InetAddress.getByName("1.1.1.1")
+                val request = DatagramPacket(
+                    query,
+                    query.size,
+                    server,
+                    53
+                )
+
+                socket.send(request)
+
+                val buffer = ByteArray(4096)
+                val response = DatagramPacket(buffer, buffer.size)
+
+                socket.receive(response)
+
+                buffer.copyOf(response.length)
+            }
+        } catch (_: SocketTimeoutException) {
+            null
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
