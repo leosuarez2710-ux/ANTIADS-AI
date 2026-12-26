@@ -1,25 +1,60 @@
 
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+name: Build ANTIADS AI
 
-    <uses-permission android:name="android.permission.INTERNET" />
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
 
-    <application
-        android:allowBackup="false"
-        android:label="ANTIADS AI"
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:usesCleartextTraffic="false">
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-        </activity>
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
-    </application>
+      - name: Instalar Android 35
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-</manifest>
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Instalar xmllint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-utils
+
+      - name: Diagnosticar AndroidManifest
+        run: |
+          echo "Contenido completo:"
+          sed -n '1,40l' app/src/main/AndroidManifest.xml
+
+          echo "Validando XML:"
+          xmllint --noout app/src/main/AndroidManifest.xml
+
+      - name: Construir APK
+        run: gradle assembleDebug --stacktrace --info
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ANTIADS-AI-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
