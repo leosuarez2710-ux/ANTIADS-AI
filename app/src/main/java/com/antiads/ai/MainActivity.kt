@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AntiAdsScreen() {
 
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
     var protection by remember {
         mutableStateOf(false)
@@ -51,7 +52,7 @@ fun AntiAdsScreen() {
             contract = ActivityResultContracts.StartActivityForResult()
         ) { result ->
 
-            if (result.resultCode == ComponentActivity.RESULT_OK) {
+            if (result.resultCode == android.app.Activity.RESULT_OK) {
 
                 val intent = Intent(
                     context,
