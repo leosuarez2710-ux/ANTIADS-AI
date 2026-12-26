@@ -1,0 +1,30 @@
+
+package com.antiads.ai
+
+object AdBlocker {
+
+    private val blockedDomains = setOf(
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "adservice.google.com",
+        "adnxs.com",
+        " تبلیغات.com",
+        "adcolony.com",
+        "unityads.unity3d.com",
+        "applovin.com",
+        "vungle.com",
+        "scorecardresearch.com"
+    )
+
+    fun shouldBlock(domain: String): Boolean {
+        val host = domain
+            .lowercase()
+            .trim()
+            .trimEnd('.')
+
+        return blockedDomains.any { blocked ->
+            host == blocked || host.endsWith(".$blocked")
+        }
+    }
+}
