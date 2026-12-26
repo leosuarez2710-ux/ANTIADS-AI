@@ -9,11 +9,12 @@ object DnsPacket {
     data class Query(
         val id: Int,
         val domain: String,
-        val queryType: Int
+        val queryType: Int,
+        val question: ByteArray
     )
 
     fun readQuery(data: ByteArray): Query? {
-        try {
+        return try {
             if (data.size < 17) return null
 
             val buffer = ByteBuffer.wrap(data)
@@ -48,19 +49,22 @@ object DnsPacket {
 
             if (queryClass != 1) return null
 
-            return Query(
+            val questionEnd = buffer.position()
+            val question = data.copyOfRange(12, questionEnd)
+
+            Query(
                 id = id,
                 domain = labels.joinToString(".").lowercase(),
-                queryType = queryType
+                queryType = queryType,
+                question = question
             )
-
         } catch (_: Exception) {
-            return null
+            null
         }
     }
 
     fun blockedResponse(query: Query): ByteArray {
-        val response = ByteBuffer.allocate(12)
+        val response = ByteBuffer.allocate(12 + query.question.size)
             .order(ByteOrder.BIG_ENDIAN)
 
         response.putShort(query.id.toShort())
@@ -69,6 +73,7 @@ object DnsPacket {
         response.putShort(0)
         response.putShort(0)
         response.putShort(0)
+        response.put(query.question)
 
         return response.array()
     }
