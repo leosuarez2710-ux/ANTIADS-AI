@@ -4,7 +4,8 @@ name: Build ANTIADS AI
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -14,6 +15,15 @@ jobs:
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
+      - name: Comprobar archivos Kotlin
+        run: |
+          echo "COMMIT DESCARGADO:"
+          git rev-parse HEAD
+          echo "ARCHIVOS EN LA CARPETA:"
+          find app/src/main/java -type f
+          echo "CONTENIDO DE DnsProcessor.kt:"
+          cat app/src/main/java/com/antiads/ai/DnsProcessor.kt
+
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
@@ -21,7 +31,9 @@ jobs:
           java-version: '17'
 
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Instalar Android 35
         run: |
@@ -32,11 +44,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Construir APK
-        run: gradle assembleDebug
+      - name: Compilar APK
+        run: gradle assembleDebug --stacktrace
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: ANTIADS-AI-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
