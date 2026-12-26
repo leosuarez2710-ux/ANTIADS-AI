@@ -1,5 +1,5 @@
 
-name: Build ANTIADS AI
+name: Build ANTIADS AI RELEASE
 
 on:
   workflow_dispatch:
@@ -34,27 +34,29 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Instalar xmllint
+      - name: Crear archivo de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxml2-utils
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/antiads-release.jks"
 
-      - name: Diagnosticar AndroidManifest
+      - name: Compilar APK RELEASE
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/antiads-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "Contenido completo:"
-          sed -n '1,40l' app/src/main/AndroidManifest.xml
+          gradle assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            --stacktrace
 
-          echo "Validando XML:"
-          xmllint --noout app/src/main/AndroidManifest.xml
-
-      - name: Construir APK
-        run: gradle assembleDebug --stacktrace --info
-
-      - name: Guardar APK
+      - name: Guardar APK RELEASE
         uses: actions/upload-artifact@v4
-        if: success()
         with:
-          name: ANTIADS-AI-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ANTIADS-AI-RELEASE
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          
