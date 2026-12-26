@@ -1,29 +1,43 @@
 
 package com.antiads.ai
 
+import android.net.VpnService
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.SocketTimeoutException
 
 object DnsProcessor {
 
-    fun process(query: ByteArray): ByteArray? {
+    fun process(
+        query: ByteArray,
+        vpnService: VpnService
+    ): ByteArray? {
+
         val parsed = DnsPacket.readQuery(query) ?: return null
 
         if (AdBlocker.shouldBlock(parsed.domain)) {
             return DnsPacket.blockedResponse(parsed)
         }
 
-        return forwardQuery(query)
+        return forwardQuery(query, vpnService)
     }
 
-    private fun forwardQuery(query: ByteArray): ByteArray? {
+    private fun forwardQuery(
+        query: ByteArray,
+        vpnService: VpnService
+    ): ByteArray? {
+
         return try {
             DatagramSocket().use { socket ->
+
+                if (!vpnService.protect(socket)) {
+                    return null
+                }
+
                 socket.soTimeout = 3000
 
                 val server = InetAddress.getByName("1.1.1.1")
+
                 val request = DatagramPacket(
                     query,
                     query.size,
@@ -34,14 +48,17 @@ object DnsProcessor {
                 socket.send(request)
 
                 val buffer = ByteArray(4096)
-                val response = DatagramPacket(buffer, buffer.size)
+
+                val response = DatagramPacket(
+                    buffer,
+                    buffer.size
+                )
 
                 socket.receive(response)
 
                 buffer.copyOf(response.length)
             }
-        } catch (_: SocketTimeoutException) {
-            null
+
         } catch (_: Exception) {
             null
         }
