@@ -1,10 +1,9 @@
-
 package com.antiads.ai
 
 import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
-import android.os.Bundle
+import.os.Bundle
 import android.os.Message
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -40,6 +39,86 @@ private val Panel = Color(0xFF111C2E)
 private val Blue = Color(0xFF16B9FF)
 private val Green = Color(0xFF20D995)
 
+private const val BANNER_BLOCKER = """
+(function() {
+    if (window.__antiAdsBannerStarted) return;
+    window.__antiAdsBannerStarted = true;
+
+    const selectors = [
+        'iframe',
+        '[id*="banner" i]',
+        '[class*="banner" i]',
+        '[id*="advert" i]',
+        '[class*="advert" i]',
+        '[id*="ads-" i]',
+        '[class*="ads-" i]',
+        '[id*="ad-container" i]',
+        '[class*="ad-container" i]',
+        '[class*="sponsor" i]',
+        '[id*="popup" i]',
+        '[class*="popup" i]'
+    ];
+
+    const blockedDomains = [
+        'flaxyr',
+        'doubleclick.net',
+        'googlesyndication.com',
+        'googleadservices.com',
+        'adnxs.com',
+        'popads.net',
+        'propellerads.com',
+        'exoclick.com'
+    ];
+
+    function removeBanners() {
+        document.querySelectorAll(selectors.join(',')).forEach(el => {
+            if (!el || !el.isConnected) return;
+
+            const text = (
+                (el.id || '') + ' ' +
+                (el.className || '') + ' ' +
+                (el.getAttribute('src') || '') + ' ' +
+                (el.getAttribute('href') || '')
+            ).toString().toLowerCase();
+
+            const domainMatch = blockedDomains.some(d => text.includes(d));
+
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+
+            const bannerLike =
+                rect.height > 0 &&
+                rect.height < 350 &&
+                rect.width > 100 &&
+                (style.position === 'fixed' ||
+                 style.position === 'absolute' ||
+                 text.includes('banner') ||
+                 text.includes('advert') ||
+                 text.includes('popup'));
+
+            if (domainMatch || bannerLike) {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+    }
+
+    removeBanners();
+
+    const observer = new MutationObserver(removeBanners);
+
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'id', 'src', 'style']
+    });
+
+    setInterval(removeBanners, 1500);
+})();
+"""
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,13 +150,9 @@ fun AntiAdsScreen() {
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
             if (result.resultCode == android.app.Activity.RESULT_OK) {
-                val intent = Intent(
-                    context,
-                    AdBlockVpnService::class.java
-                ).apply {
+                val intent = Intent(context, AdBlockVpnService::class.java).apply {
                     action = AdBlockVpnService.ACTION_START
                 }
-
                 ContextCompat.startForegroundService(context, intent)
                 protection = true
             } else {
@@ -91,26 +166,18 @@ fun AntiAdsScreen() {
         if (permissionIntent != null) {
             vpnPermissionLauncher.launch(permissionIntent)
         } else {
-            val intent = Intent(
-                context,
-                AdBlockVpnService::class.java
-            ).apply {
+            val intent = Intent(context, AdBlockVpnService::class.java).apply {
                 action = AdBlockVpnService.ACTION_START
             }
-
             ContextCompat.startForegroundService(context, intent)
             protection = true
         }
     }
 
     fun deactivateProtection() {
-        val intent = Intent(
-            context,
-            AdBlockVpnService::class.java
-        ).apply {
+        val intent = Intent(context, AdBlockVpnService::class.java).apply {
             action = AdBlockVpnService.ACTION_STOP
         }
-
         context.startService(intent)
         protection = false
     }
@@ -120,18 +187,14 @@ fun AntiAdsScreen() {
     }
 
     if (showBrowser) {
-        BrowserScreen(
-            onHome = { showBrowser = false }
-        )
+        BrowserScreen(onHome = { showBrowser = false })
     } else {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = Background
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(22.dp),
+                modifier = Modifier.fillMaxSize().padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(24.dp))
@@ -161,12 +224,10 @@ fun AntiAdsScreen() {
                 Spacer(Modifier.height(22.dp))
 
                 Box(
-                    modifier = Modifier
-                        .size(155.dp)
-                        .background(
-                            Panel,
-                            RoundedCornerShape(100.dp)
-                        ),
+                    modifier = Modifier.size(155.dp).background(
+                        Panel,
+                        RoundedCornerShape(100.dp)
+                    ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("🛡️", fontSize = 82.sp)
@@ -186,21 +247,12 @@ fun AntiAdsScreen() {
 
                 Button(
                     onClick = {
-                        if (protection) {
-                            deactivateProtection()
-                        } else {
-                            activateProtection()
-                        }
+                        if (protection) deactivateProtection()
+                        else activateProtection()
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(55.dp),
+                    modifier = Modifier.fillMaxWidth().height(55.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (protection) {
-                            Color(0xFF26364B)
-                        } else {
-                            Blue
-                        }
+                        containerColor = if (protection) Color(0xFF26364B) else Blue
                     ),
                     shape = RoundedCornerShape(14.dp)
                 ) {
@@ -216,27 +268,21 @@ fun AntiAdsScreen() {
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Panel
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = Panel),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp)
-                    ) {
+                    Column(Modifier.padding(18.dp)) {
                         Text(
                             "PUBLICIDAD BLOQUEADA",
                             color = Blue,
                             fontWeight = FontWeight.Bold
                         )
-
                         Text(
                             blockedCount.toString(),
                             color = Color.White,
                             fontSize = 34.sp,
                             fontWeight = FontWeight.Bold
                         )
-
                         Text(
                             "Consultas DNS bloqueadas",
                             color = Color.LightGray,
@@ -249,12 +295,8 @@ fun AntiAdsScreen() {
 
                 Button(
                     onClick = { showBrowser = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(58.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Blue
-                    ),
+                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Blue),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Text(
@@ -279,16 +321,7 @@ fun AntiAdsScreen() {
 
 @Composable
 private fun BrowserScreen(onHome: () -> Unit) {
-    val context = LocalContext.current
-
-    var address by remember {
-        mutableStateOf("https://jkanime.net/")
-    }
-
-    var currentUrl by remember {
-        mutableStateOf("https://jkanime.net/")
-    }
-
+    var address by remember { mutableStateOf("https://jkanime.net/") }
     var loading by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -301,8 +334,7 @@ private fun BrowserScreen(onHome: () -> Unit) {
             text.startsWith("https://", true) ||
                 text.startsWith("http://", true) -> text
 
-            !text.contains(" ") && text.contains(".") ->
-                "https://$text"
+            !text.contains(" ") && text.contains(".") -> "https://$text"
 
             else -> "https://www.google.com/search?q=" +
                 URLEncoder.encode(text, "UTF-8")
@@ -313,42 +345,23 @@ private fun BrowserScreen(onHome: () -> Unit) {
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
+        modifier = Modifier.fillMaxSize().background(Background)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Panel)
-                .padding(10.dp),
+            modifier = Modifier.fillMaxWidth().background(Panel).padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "🛡️",
-                fontSize = 24.sp
-            )
-
+            Text("🛡️", fontSize = 24.sp)
             Spacer(Modifier.width(8.dp))
-
-            Text(
-                "ANTIADS",
-                color = Blue,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-
+            Text("ANTIADS", color = Blue, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.weight(1f))
-
             TextButton(onClick = onHome) {
                 Text("INICIO", color = Color.White)
             }
         }
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -356,15 +369,9 @@ private fun BrowserScreen(onHome: () -> Unit) {
                 onValueChange = { address = it },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                placeholder = {
-                    Text("Buscar o escribir dirección")
-                },
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Go
-                ),
-                keyboardActions = KeyboardActions(
-                    onGo = { openAddress() }
-                ),
+                placeholder = { Text("Buscar o escribir dirección") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { openAddress() }),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
@@ -378,9 +385,7 @@ private fun BrowserScreen(onHome: () -> Unit) {
 
             Button(
                 onClick = { openAddress() },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Blue
-                )
+                colors = ButtonDefaults.buttonColors(containerColor = Blue)
             ) {
                 Text("IR", color = Color.White)
             }
@@ -395,9 +400,7 @@ private fun BrowserScreen(onHome: () -> Unit) {
         }
 
         AndroidView(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 WebView(ctx).apply {
                     webView = this
@@ -432,32 +435,21 @@ private fun BrowserScreen(onHome: () -> Unit) {
                             favicon: android.graphics.Bitmap?
                         ) {
                             super.onPageStarted(view, url, favicon)
-                            if (url != null) {
-                                currentUrl = url
-                                address = url
-                            }
+                            if (url != null) address = url
                             loading = true
                         }
 
-                        override fun onPageFinished(
-                            view: WebView?,
-                            url: String?
-                        ) {
+                        override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
-                            if (url != null) {
-                                currentUrl = url
-                                address = url
-                            }
+                            if (url != null) address = url
                             loading = false
+
+                            view?.evaluateJavascript(BANNER_BLOCKER, null)
                         }
                     }
 
                     webChromeClient = object : WebChromeClient() {
-
-                        override fun onProgressChanged(
-                            view: WebView?,
-                            newProgress: Int
-                        ) {
+                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
                             progress = newProgress
                             loading = newProgress < 100
                         }
@@ -467,9 +459,7 @@ private fun BrowserScreen(onHome: () -> Unit) {
                             isDialog: Boolean,
                             isUserGesture: Boolean,
                             resultMsg: Message?
-                        ): Boolean {
-                            return false
-                        }
+                        ): Boolean = false
                     }
 
                     loadUrl("https://jkanime.net/")
@@ -478,10 +468,7 @@ private fun BrowserScreen(onHome: () -> Unit) {
         )
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Panel)
-                .padding(8.dp),
+            modifier = Modifier.fillMaxWidth().background(Panel).padding(8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
