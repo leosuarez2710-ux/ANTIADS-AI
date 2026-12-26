@@ -1,9 +1,13 @@
 
 package com.antiads.ai
 
+import android.content.Intent
+import android.net.VpnService
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 
 private val Background = Color(0xFF080D18)
 private val Panel = Color(0xFF111C2E)
@@ -22,6 +27,7 @@ private val Blue = Color(0xFF16B9FF)
 private val Green = Color(0xFF20D995)
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -33,12 +39,73 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AntiAdsScreen() {
-    var protection by remember { mutableStateOf(false) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    var protection by remember {
+        mutableStateOf(false)
+    }
+
+    val vpnPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+
+            if (result.resultCode == ComponentActivity.RESULT_OK) {
+
+                val intent = Intent(
+                    context,
+                    AdBlockVpnService::class.java
+                ).apply {
+                    action = AdBlockVpnService.ACTION_START
+                }
+
+                ContextCompat.startForegroundService(context, intent)
+                protection = true
+
+            } else {
+                protection = false
+            }
+        }
+
+    fun activateProtection() {
+
+        val permissionIntent = VpnService.prepare(context)
+
+        if (permissionIntent != null) {
+            vpnPermissionLauncher.launch(permissionIntent)
+        } else {
+
+            val intent = Intent(
+                context,
+                AdBlockVpnService::class.java
+            ).apply {
+                action = AdBlockVpnService.ACTION_START
+            }
+
+            ContextCompat.startForegroundService(context, intent)
+            protection = true
+        }
+    }
+
+    fun deactivateProtection() {
+
+        val intent = Intent(
+            context,
+            AdBlockVpnService::class.java
+        ).apply {
+            action = AdBlockVpnService.ACTION_STOP
+        }
+
+        context.startService(intent)
+        protection = false
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Background
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -46,6 +113,7 @@ fun AntiAdsScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
@@ -54,11 +122,12 @@ fun AntiAdsScreen() {
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Black
             )
+
             Text(
-    text = "Creado por Leonardo Suárez",
-    color = Color.LightGray,
-    fontSize = 10.sp
-)
+                text = "Creado por Leonardo Suárez",
+                color = Color.LightGray,
+                fontSize = 10.sp
+            )
 
             Text(
                 text = "PROTECCIÓN INTELIGENTE",
@@ -95,7 +164,13 @@ fun AntiAdsScreen() {
             )
 
             Button(
-                onClick = { protection = !protection },
+                onClick = {
+                    if (protection) {
+                        deactivateProtection()
+                    } else {
+                        activateProtection()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
@@ -107,6 +182,7 @@ fun AntiAdsScreen() {
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
+
                 Text(
                     text = if (protection)
                         "DESACTIVAR"
@@ -124,10 +200,12 @@ fun AntiAdsScreen() {
                 ),
                 shape = RoundedCornerShape(18.dp)
             ) {
+
                 Column(
                     modifier = Modifier.padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+
                     Text(
                         text = "ESTADÍSTICAS",
                         color = Blue,
