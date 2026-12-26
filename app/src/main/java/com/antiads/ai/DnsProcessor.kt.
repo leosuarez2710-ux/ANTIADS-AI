@@ -26,7 +26,6 @@ object DnsProcessor {
         query: ByteArray,
         vpnService: VpnService
     ): ByteArray? {
-
         return try {
             DatagramSocket().use { socket ->
 
@@ -38,27 +37,22 @@ object DnsProcessor {
 
                 val server = InetAddress.getByName("1.1.1.1")
 
-                val request = DatagramPacket(
-                    query,
-                    query.size,
-                    server,
-                    53
+                socket.send(
+                    DatagramPacket(
+                        query,
+                        query.size,
+                        server,
+                        53
+                    )
                 )
-
-                socket.send(request)
 
                 val buffer = ByteArray(4096)
-
-                val response = DatagramPacket(
-                    buffer,
-                    buffer.size
-                )
+                val response = DatagramPacket(buffer, buffer.size)
 
                 socket.receive(response)
 
                 buffer.copyOf(response.length)
             }
-
         } catch (_: Exception) {
             null
         }
