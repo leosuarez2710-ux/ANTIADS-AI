@@ -16,15 +16,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Comprobar archivos Kotlin
+        shell: bash
         run: |
           echo "COMMIT DESCARGADO:"
           git rev-parse HEAD
 
-          echo "ARCHIVOS EN LA CARPETA:"
-          find app/src/main/java -type f
+          echo "LISTA DE ARCHIVOS:"
+          find app/src/main/java -type f -print
 
-          echo "CONTENIDO DE DnsProcessor.kt:"
-          cat app/src/main/java/com/antiads/ai/DnsProcessor.kt
+          echo "BUSCANDO DnsProcessor:"
+          find app/src/main/java -type f -iname '*dnsprocessor*' -print0 |
+          while IFS= read -r -d '' file; do
+            echo "RUTA REAL:"
+            printf '<%q>\n' "$file"
+            echo "PRIMERAS 15 LINEAS:"
+            sed -n '1,15p' "$file"
+          done
 
       - name: Configurar Java
         uses: actions/setup-java@v4
