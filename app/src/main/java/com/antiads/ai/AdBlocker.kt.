@@ -9,12 +9,20 @@ object AdBlocker {
         "googleadservices.com",
         "adservice.google.com",
         "adnxs.com",
-        " تبلیغات.com",
         "adcolony.com",
         "unityads.unity3d.com",
         "applovin.com",
         "vungle.com",
-        "scorecardresearch.com"
+        "scorecardresearch.com",
+        "adsrvr.org",
+        "adform.net",
+        "taboola.com",
+        "outbrain.com",
+        "smartadserver.com",
+        "casalemedia.com",
+        "criteo.com",
+        "pubmatic.com",
+        "rubiconproject.com"
     )
 
     fun shouldBlock(domain: String): Boolean {
