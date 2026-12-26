@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 
 private val Background = Color(0xFF080D18)
 private val Panel = Color(0xFF111C2E)
@@ -45,6 +46,17 @@ fun AntiAdsScreen() {
 
     var protection by remember {
         mutableStateOf(false)
+    }
+
+    var blockedCount by remember {
+        mutableLongStateOf(AdBlockStats.getBlockedCount())
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            blockedCount = AdBlockStats.getBlockedCount()
+            delay(1000)
+        }
     }
 
     val vpnPermissionLauncher =
@@ -214,14 +226,14 @@ fun AntiAdsScreen() {
                     )
 
                     Text(
-                        text = "0",
+                        text = blockedCount.toString(),
                         color = Color.White,
                         fontSize = 38.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "Anuncios bloqueados",
+                        text = "Consultas publicitarias bloqueadas",
                         color = Color.LightGray
                     )
                 }
